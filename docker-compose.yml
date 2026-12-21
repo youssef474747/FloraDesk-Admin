@@ -1,0 +1,16 @@
+services:
+  php:
+    build: .
+    container_name: floradesk-admin
+    ports:
+      - "8000:80"
+    volumes:
+      - ./public:/var/www/html
+      - ./config:/var/www/config:ro
+    networks:
+      - floradesk-network
+
+networks:
+  floradesk-network:
+    external: true
+    name: floradesk-la-base-de-la-p-pini-re_default

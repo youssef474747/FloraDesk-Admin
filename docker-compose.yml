@@ -1,3 +1,4 @@
+
 services:
   php:
     build: .
@@ -5,8 +6,7 @@ services:
     ports:
       - "8000:80"
     volumes:
-      - ./public:/var/www/html
-      - ./config:/var/www/config:ro
+      - ./:/var/www/html
     networks:
       - floradesk-network
 

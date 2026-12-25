@@ -1,21 +1,5 @@
 <?php
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function getAllPlants(PDO $pdo, string $search = '', string $categoryId = ''): array
 {
     $sql = "SELECT plante.*, categorie.nom AS categorie_nom
@@ -42,16 +26,6 @@ function getAllPlants(PDO $pdo, string $search = '', string $categoryId = ''): a
 
     return $stmt->fetchAll();
 }
-
-
-
-
-
-
-
-
-
-
 
 function getPlantById(PDO $pdo, int $id): array|false
 {

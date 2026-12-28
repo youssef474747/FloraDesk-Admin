@@ -1,177 +1,115 @@
 <?php
 
-require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/src/plante.php';
-require_once __DIR__ . '/src/categorie.php';
+require_once 'config.php';
+require_once 'src/plante.php';
+require_once 'src/categorie.php';
 
-$plants = getAllPlants($pdo);
+$search = '';
+$categoryId = '';
+
+if (isset($_GET['search'])) {
+    $search = $_GET['search'];
+}
+
+if (isset($_GET['category'])) {
+    $categoryId = $_GET['category'];
+}
+
+$plants = getAllPlants($pdo, $search, $categoryId);
 $categories = getAllCategories($pdo);
 
-$search = $_GET['search'] ?? '';
-$categoryId = $_GET['category'] ?? '';
-
+require_once 'includes/header.php';
 ?>
 
+<h2>Liste des plantes</h2>
 
-<!DOCTYPE html>
-<html lang="fr">
+<section>
+    <h3>Statistiques</h3>
+    <p>Nombre de plantes : <?php echo count($plants); ?></p>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<section>
+    <h3>Rechercher une plante</h3>
 
-    <title>FloraDesk Admin</title>
+    <form method="GET" action="index.php">
+        <input
+            type="text"
+            name="search"
+            placeholder="Nom de la plante"
+            value="<?php echo htmlspecialchars($search); ?>"
+        >
 
-    <link rel="stylesheet" href="./assets/css/style.css">
-</head>
+        <select name="category">
+            <option value="">Toutes les catégories</option>
 
-<body class="bg-gray-100 text-gray-800">
+            <?php foreach ($categories as $category) { ?>
+                <option
+                    value="<?php echo $category['id']; ?>"
+                    <?php if ($categoryId == $category['id']) { echo 'selected'; } ?>
+                >
+                    <?php echo htmlspecialchars($category['nom']); ?>
+                </option>
+            <?php } ?>
+        </select>
 
-    <!-- Header -->
-    <header class="bg-green-800 text-white">
-        <nav class="max-w-7xl mx-auto px-4 py-5">
+        <button type="submit">Rechercher</button>
+        <a href="index.php">Réinitialiser</a>
+    </form>
+</section>
 
-            <h1 class="text-2xl font-bold">
-                FloraDesk Admin
-            </h1>
+<section>
+    <h3>Gestion des plantes</h3>
 
-            <p class="text-sm mt-2">
-                Gestion de pépinière
-            </p>
+    <a href="add.php">Ajouter une plante</a>
 
-        </nav>
-    </header>
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Stock</th>
+                <th>Seuil d'alerte</th>
+                <th>État</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
+        <tbody>
+            <?php foreach ($plants as $plant) { ?>
+                <tr>
+                    <td><?php echo htmlspecialchars($plant['nom']); ?></td>
 
-        <!-- Dashboard -->
-        <section class="mb-10">
+                    <td><?php echo htmlspecialchars($plant['categorie_nom']); ?></td>
 
-            <h2 class="text-2xl font-bold mb-6">
-                Tableau de bord
-            </h2>
+                    <td><?php echo htmlspecialchars($plant['prix_vente']); ?></td>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <td><?php echo htmlspecialchars($plant['stock']); ?></td>
 
-                <article class="bg-white p-6 rounded-xl shadow">
+                    <td><?php echo htmlspecialchars($plant['seuil_alerte']); ?></td>
 
-                    <h3 class="text-gray-500 font-medium">
-                        Nombre de références
-                    </h3>
+                    <td>
+                        <?php
+                        if ($plant['stock'] <= $plant['seuil_alerte']) {
+                            echo 'Stock critique';
+                        } else {
+                            echo 'Disponible';
+                        }
+                        ?>
+                    </td>
 
-                    <p class="text-3xl font-bold text-green-700 mt-3">
-                        <?= count($plants) ?>
-                    </p>
+                    <td>
+    <a href="edit.php?id=<?php echo $plant['id']; ?>">Modifier</a>
 
-                </article>
+    <form method="POST" action="delete.php" onsubmit="return confirm('Voulez-vous vraiment supprimer cette plante ?');">
+        <input type="hidden" name="id" value="<?php echo $plant['id']; ?>">
+        <button type="submit">Supprimer</button>
+    </form>
+</td>
+                </tr>
+            <?php } ?>
+        </tbody>
+    </table>
+</section>
 
-            </div>
-
-        </section>
-
-        <!-- Inventory -->
-        <section id="inventory" class="mb-10">
-
-            <h2 class="text-2xl font-bold mb-6">
-                Inventaire des plantes
-            </h2>
-
-            <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
-
-                <table class="w-full text-left">
-
-                    <thead>
-
-                        <tr class="border-b">
-
-                            <th class="p-3">Nom</th>
-
-                            <th class="p-3">Catégorie</th>
-
-                            <th class="p-3">Prix</th>
-
-                            <th class="p-3">Stock</th>
-
-                            <th class="p-3">Seuil d'alerte</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <?php if (empty($plants)): ?>
-
-                            <tr>
-                                <td colspan="5" class="p-4 text-center">
-                                    Aucune plante disponible.
-                                </td>
-                            </tr>
-
-                        <?php else: ?>
-
-                            <?php foreach ($plants as $plant): ?>
-
-                                <tr class="border-b">
-
-                                    <td class="p-3">
-                                        <?= htmlspecialchars($plant['nom']) ?>
-                                    </td>
-
-                                    <td class="p-3">
-                                        <?= htmlspecialchars($plant['categorie_nom']) ?>
-                                    </td>
-
-                                    <td class="p-3">
-                                        <?= number_format((float) $plant['prix_vente'], 2) ?> DH
-                                    </td>
-
-                                    <td class="p-3">
-
-                                        <?php if ($plant['stock'] <= $plant['seuil_alerte']): ?>
-
-                                            <span class="text-red-600 font-bold">
-                                                <?= (int) $plant['stock'] ?>
-                                                - Stock critique
-                                            </span>
-
-                                        <?php else: ?>
-
-                                            <?= (int) $plant['stock'] ?>
-
-                                        <?php endif; ?>
-
-                                    </td>
-
-                                    <td class="p-3">
-                                        <?= (int) $plant['seuil_alerte'] ?>
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                        <?php endif; ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-green-800 text-white text-center py-5">
-
-        <p>
-            FloraDesk Admin &copy; 2026
-        </p>
-
-    </footer>
-
-</body>
-
-</html>
+<?php require_once 'includes/footer.php'; ?>

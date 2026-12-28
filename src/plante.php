@@ -74,3 +74,19 @@ function updatePlant(PDO $pdo, int $id, array $data): bool
         'id' => $id
     ]);
 }
+function deletePlant(PDO $pdo, int $id): bool
+{
+    $sql = "DELETE FROM plante WHERE id = :id";
+
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute(['id' => $id]);
+}
+function plantHasOrders(PDO $pdo, int $id): bool
+{
+    $sql = "SELECT COUNT(*) FROM ligne_commande WHERE plante_id = :id";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['id' => $id]);
+
+    return $stmt->fetchColumn() > 0;
+}
